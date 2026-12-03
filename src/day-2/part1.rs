@@ -1,5 +1,5 @@
-fn dist(start: char, end: char) -> u8 {
-    let pos = |c: char| -> u8 {
+fn dist(start: char, end: char) -> u32 {
+    let pos = |c: char| -> u32 {
         match c {
             'r' => 0,
             'o' => 1,
@@ -7,7 +7,7 @@ fn dist(start: char, end: char) -> u8 {
             'g' => 3,
             'b' => 4,
             'v' => 5,
-            _ => panic!("unsupported character"),
+            _ => unimplemented!("unsupported character"),
         }
     };
     let start_pos = pos(start);
@@ -22,13 +22,13 @@ fn dist(start: char, end: char) -> u8 {
 pub fn solve(input: &str) -> String {
     // roygbv...
 
-    let mut result: u64 = 0;
+    let mut result: u32 = 0;
     let mut cur: char = 'r';
     for c in input.chars() {
         if c == '\n' {
             break;
         }
-        result += dist(cur, c) as u64;
+        result += dist(cur, c);
         cur = c
     }
     result.to_string()
