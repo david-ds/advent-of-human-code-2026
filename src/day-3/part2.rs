@@ -1,35 +1,33 @@
-use std::collections::HashSet;
+use aoc::helpers::Grid;
 
 pub fn solve(input: &str) -> String {
-    // we keep both a (sorted) list of points to have a way to iterate on a sorted list
-    // and a set of points for O(1) lookups
-    let mut points_list: Vec<(isize, isize)> = Vec::new();
-    let mut points_set: HashSet<(isize, isize)> = HashSet::new();
-    let mut i = 0;
-    let mut j = 0;
-    for b in input.bytes() {
-        match b {
-            b'.' => {
-                j += 1;
+    let grid = Grid::new(input);
+
+    let tree_positions: Vec<(isize, isize)> = grid
+        .iter()
+        .filter_map(|((x, y), val)| {
+            if val == b'.' {
+                return None;
             }
-            b'#' => {
-                points_list.push((i, j));
-                points_set.insert((i, j));
-                j += 1;
-            }
-            b'\n' => {
-                i += 1;
-                j = 0;
-            }
-            _ => unreachable!(),
+            Some((x as isize, y as isize))
+        })
+        .collect();
+
+    let is_tree = |i: isize, j: isize| -> bool {
+        if i < 0 || j < 0 {
+            return false;
         }
-    }
+        match grid.get(i as usize, j as usize) {
+            Ok(b'#') => true,
+            _ => false,
+        }
+    };
 
     let mut count = 0;
-    for pos1 in 0..points_list.len() {
-        for pos2 in (pos1 + 1)..points_list.len() {
-            let (i1, j1) = points_list[pos1];
-            let (i2, j2) = points_list[pos2];
+    for pos1 in 0..tree_positions.len() {
+        for pos2 in (pos1 + 1)..tree_positions.len() {
+            let (i1, j1) = tree_positions[pos1];
+            let (i2, j2) = tree_positions[pos2];
 
             // let's construct the square from these two first points
             let di = i2 - i1;
@@ -42,7 +40,7 @@ pub fn solve(input: &str) -> String {
                 continue;
             }
 
-            if !points_set.contains(&(i3, j3)) || !points_set.contains(&(i4, j4)) {
+            if !is_tree(i3, j3) || !is_tree(i4, j4) {
                 // and now let's make sure it's a complete squares and the 4 points belong to the grid
                 continue;
             }
