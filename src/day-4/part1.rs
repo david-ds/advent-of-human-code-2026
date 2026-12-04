@@ -46,7 +46,7 @@ fn solve_line(line: &str) -> usize {
     let mut constraints = vec![b'0'; line.len()]; // '0' means no constraint
     for pattern_len in unique_colors..line.len() {
         let mut has_conflict = false;
-        constraints.fill(b'0');
+        constraints[0..pattern_len].fill(b'0');
         for (idx, b) in line.bytes().enumerate() {
             if b == b'?' {
                 continue;
